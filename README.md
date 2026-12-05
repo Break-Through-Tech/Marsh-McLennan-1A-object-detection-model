@@ -42,11 +42,35 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Marsh McLennan
    source .venv/bin/activate        # Windows: .venv\Scripts\activate
    pip install -r requirements.txt
    ```
-3. **Check the install** (no data needed; the tests use fake models):
+   GLiNER installs PyTorch, so the install is large.
+3. **Try it on the sample data (no download needed).** The repo includes two small datasets in `data/eval/`:
+   - `test_set_neiss.csv`: 3,000 NEISS narratives with their product codes (the held-out test set)
+   - `ground_truth_sample_1.csv`: 25 hand-labeled narratives
+
+   Extract objects from 100 of the sample narratives:
    ```bash
-   python -m pytest tests -q
+   python -m src.extract --input data/eval/test_set_neiss.csv --sample 100 --output data/processed/sample_extractions.csv
    ```
-4. **Get the data.** The data files are not stored in the repo. Follow [data/README.md](data/README.md) to download the NEISS 2025 workbook, convert it to CSV, and run `notebooks/milestone1_eda.ipynb`, which writes `data/processed/neiss2025_clean.csv`. Every script below except `src.visualize` needs that file.
+4. **Get the full data.** The full NEISS files are too large for the repo. Follow [data/README.md](data/README.md) to download the NEISS 2025 workbook and convert it to CSV.
+5. **Explore the data.** Open `notebooks/milestone1_eda.ipynb` in Jupyter and run all cells. Its last step writes the cleaned dataset (`data/processed/neiss2025_clean.csv`) that the steps below use.
+6. **Train the product classifier** (about 5 minutes on a laptop):
+   ```bash
+   python -m src.classify --train
+   ```
+7. **Evaluate.**
+   ```bash
+   python -m src.validate_v4   # 5,000 validation narratives
+   python -m src.final_eval    # 3,000 held-out test narratives, writes reports/final_eval_results.md
+   ```
+8. **Run on all 410,201 narratives.** Use `notebooks/v4_colab_full_run.ipynb` on a Colab T4 GPU (about 40 minutes). On a CPU, `python -m src.extract` works but takes about 6 hours.
+9. **Rebuild the summary tables and charts:**
+   ```bash
+   python -m src.summarize
+   python -m src.visualize
+   ```
+10. **Run the tests:** `python -m pytest tests -q` (the same suite GitHub Actions runs on every pull request).
+
+For inputs, outputs, and how to change the model, see the [User Guide](docs/USER_GUIDE.md).
 
 Run every command from the repo root.
 ---
@@ -197,6 +221,24 @@ The team picked the classifier on these validation results, then scored the test
 - The classifier learned NEISS wording. How it transfers to Marsh's workers' compensation text is unknown; the `agree` column flags cases to check.
 - Every system predicts one object per case, but 17.5% of test cases have more than one product code.
 
+**Full run:** the v4 pipeline processed all 410,201 narratives on a Colab T4 GPU in 37.5 minutes (182 rows per second, up from 19 on a CPU) with no failed rows. GLiNER found no object for 5.0% of narratives. See [reports/task11_summary_statistics.md](reports/task11_summary_statistics.md) and [reports/task12_visualization.md](reports/task12_visualization.md).
+
+### Visualizations
+
+![Micro and macro F1 by system](reports/figures/final_eval_comparison.png)
+
+*Held-out test set (3,000 narratives): micro and macro F1 for each model version. The v4 classifier is the final model.*
+
+![Most frequently extracted objects](reports/figures/task12_top_objects.png)
+
+*Most frequent objects across all 410,201 narratives in the v4 full run. Floors, beds and stairs lead, which matches falls being the most common injury.*
+
+![Long tail of extracted objects](reports/figures/task12_long_tail.png)
+
+*A few objects account for most cases, and thousands appear only once. This long tail is why macro F1 trails micro F1.*
+
+**Final held-out evaluation (v3):** On 3,000 narratives from the 11 test-fold hospitals, scored against the NEISS `Product_1` code, the final model (v3) reached micro precision/recall/F1 of 0.77/0.71/0.74, macro F1 of 0.47 (0.76 over the 29 classes with at least 20 cases), and exact-match accuracy of 0.71. Against the v1 baseline, micro F1 rose by 0.15 (95% interval 0.13 to 0.16) and exact match by 0.21. A keyword lookup trained on NEISS codes scored higher (micro F1 0.85), but it predicts codes rather than extracting the object. A review of 50 errors found that about half were sibling codes, mapping issues or defensible alternative answers rather than model mistakes. All scores use NEISS codes as ground truth; no new hand labels were collected for the test set. See the [final evaluation report](reports/final_evaluation.md) for the method, slices, error analysis, and limitations.
+
 Full method, slices, error analysis and limitations: [reports/final_evaluation.md](reports/final_evaluation.md). All tables: [reports/final_eval_results.md](reports/final_eval_results.md).
 
 ---
@@ -233,10 +275,37 @@ Full method, slices, error analysis and limitations: [reports/final_evaluation.m
 
 ## 🚀 **Next Steps**
 
+- Merge near-duplicate objects (STAIRS / STEPS, BICYCLE / BIKE) so counts and rankings are not split.
+- Improve rare product classes, where macro F1 (0.71) trails micro F1 (0.88).
 - Test on sample workers' compensation narratives from Marsh: the classifier learned NEISS wording, so check how it transfers.
 - Hand-label a test subset (`python -m src.final_eval --make-label-sheet`) to measure object-level accuracy, not just product codes.
 - Merge near-duplicate objects (STAIRS / STEPS, BICYCLE / BIKE) and support more than one object per case.
 - Stretch goal: explore other NEISS fields, including NEISS Work.
+
+---
+
+## 🤝 **Individual Contributions**
+
+| Member | Contributions |
+|---|---|
+| Daisy Fregoso | _To be added by Daisy_ |
+| Gloria Yip | Determine evaluation metrics, examples, and instructions; Create visualization scripts and tests, including long-tail coverage curves, heatmaps, and accuracy comparison charts; Final evaluation write-up |
+| Gigi Rurua | Model logic plan (PR #29); v1 extraction pipeline with unit tests; error-pattern analysis; v3 refinement and 256-configuration tuning; full 410,201-narrative GPU run; v4 integration and review |
+| Christine Ng | Final evaluation write-up (PR #52); _more to be added by Christine_ |
+| Bhoomika Gupta | _To be added by Bhoomika_ |
+| Jacky Jiang | _To be added by Jacky_ |
+
+---
+
+## 📚 **Documentation**
+
+- [User Guide](docs/USER_GUIDE.md): inputs, outputs, how to run and change the pipeline
+- [Data setup](data/README.md)
+- [Model logic plan](reports/model_logic_plan.md)
+- [EDA report](reports/eda_report.md)
+- [v4 validation and test results](reports/v4_validation.md)
+- [Final evaluation](reports/final_evaluation.md)
+- [Error analysis (Task #8)](reports/task8_error_analysis.md)
 
 ---
 
