@@ -191,7 +191,7 @@ NEISS narrative → TF-IDF + linear classifier (src/classify.py) → product cod
 | Member | Contributions |
 |---|---|
 | Daisy Fregoso | _To be added by Daisy_ |
-| Gloria Yip | _To be added by Gloria_ |
+| Gloria Yip | Determine evaluation metrics, examples, and instructions; Create visualization scripts and tests, including long-tail coverage curves, heatmaps, and accuracy comparison charts; Final evaluation write-up |
 | Gigi Rurua | Model logic plan (PR #29); v1 extraction pipeline with unit tests; error-pattern analysis; v3 refinement and 256-configuration tuning; full 410,201-narrative GPU run; v4 integration and review |
 | Christine Ng | Final evaluation write-up (PR #52); _more to be added by Christine_ |
 | Bhoomika Gupta | _To be added by Bhoomika_ |
