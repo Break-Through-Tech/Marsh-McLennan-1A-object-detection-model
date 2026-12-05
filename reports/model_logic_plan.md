@@ -3,6 +3,8 @@
 Marsh McLennan 1A, Break Through Tech AI Studio, Fall 2026
 September milestone, Task #12
 
+> **Note:** This is the original September plan. The final pipeline (v4) dropped the spaCy step and added a TF-IDF product classifier. See [v4_validation.md](v4_validation.md) and [final_evaluation.md](final_evaluation.md).
+
 This plan consolidates the EDA findings (`reports/eda_report.md`, `notebooks/milestone1_eda.ipynb`, Task #6 preprocessing notebook) and the chosen NLP/LLM approach. It is the basis for the October v1 build.
 
 ---

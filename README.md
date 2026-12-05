@@ -19,14 +19,17 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Marsh McLennan
 
 ## 🎯 **Project Highlights**
 
-- Explored all 410,201 records of the 2025 NEISS dataset to decide which fields can be used to extract the object involved in an injury.
+- Built a local pipeline with no API costs that reads a free-text injury description and returns the object involved (GLiNER) and its NEISS product code (a TF-IDF linear classifier).
+- On 3,000 held-out narratives from 11 hospitals the models never saw, the final model (v4) reached **micro F1 0.88, macro F1 0.71 and exact-match accuracy 0.88**, up from 0.59 micro F1 for our v1 baseline and 0.74 for v3.
+- Ran the full pipeline on all 410,201 records of the 2025 NEISS dataset in 37.5 minutes on a Colab GPU (v2 took almost 6 hours on a laptop), with 0 failed rows. An object was found in 95% of narratives.
 - Chose `Narrative_1` (free-text injury description) as the only feature and `Product_1` (the product the NEISS coder recorded) as the label, because Marsh's test set is raw workers' compensation text with no NEISS codes.
 - Found that the product name appears in the narrative text for 66% of records (72% once vague labels are excluded), which shows how much of the label can be recovered from the text alone.
-- Built a local pipeline with no API costs: GLiNER names the object in the text and a classifier trained on NEISS predicts the product code.
 
 ---
 
 ## 👩🏽‍💻 **Setup and Installation**
+
+**Requirements:** Python 3.12 (3.13 also works; the CI runs 3.12). GLiNER installs PyTorch, so the install is large. A GPU is optional and only matters for a full 410,201-row run.
 
 1. **Clone the repository**
    ```bash
@@ -35,15 +38,17 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Marsh McLennan
    ```
 2. **Create an environment and install dependencies**
    ```bash
-   python -m venv venv
-   source venv/bin/activate
+   python -m venv .venv
+   source .venv/bin/activate        # Windows: .venv\Scripts\activate
    pip install -r requirements.txt
-   python -m spacy download en_core_web_sm
    ```
-   GLiNER installs PyTorch, so the install is large.
-3. **Get the data.** The data files are not stored in the repo. Follow [data/README.md](data/README.md) to download the NEISS 2025 workbook and convert it to CSV.
-4. **Run the notebook.** Open `notebooks/milestone1_eda.ipynb` in Jupyter and run all cells.
+3. **Check the install** (no data needed; the tests use fake models):
+   ```bash
+   python -m pytest tests -q
+   ```
+4. **Get the data.** The data files are not stored in the repo. Follow [data/README.md](data/README.md) to download the NEISS 2025 workbook, convert it to CSV, and run `notebooks/milestone1_eda.ipynb`, which writes `data/processed/neiss2025_clean.csv`. Every script below except `src.visualize` needs that file.
 
+Run every command from the repo root.
 ---
 
 ## 🏗️ **Project Overview**
@@ -58,7 +63,33 @@ Better object extraction helps Marsh find which objects and products drive workp
 |---|---|
 | September | Data exploration and modeling plan |
 | October | Model v1 and initial validation |
-| November | Model refinement and final evaluation |
+| November | Model refinement (v2 to v4), full run, and final evaluation |
+
+---
+
+## ▶️ **Running the Pipeline**
+
+**Extract objects and product codes**
+
+```bash
+python -m src.extract --sample 1000                 # GLiNER + rules on a 1,000-row sample
+python -m src.classify --train                      # train the product classifier (about 5 min on a laptop CPU)
+python -m src.classify --input data/processed/extractions_v4.csv    # add product codes
+```
+
+The output, `data/processed/extractions_v4_coded.csv`, has one row per narrative with GLiNER's object (`extracted_object`), the classifier's product (`predicted_code`, `predicted_product`), and an `agree` column showing whether the two point to the same product.
+
+**Full run (all 410,201 narratives).** Leave out `--sample`. This is slow on a CPU, so use `notebooks/v4_colab_full_run.ipynb`, which runs everything on a Colab GPU and saves to Google Drive. `src.extract` can also split a run across machines (`--shard 1/4`, then `--merge`) and resumes after an interruption.
+
+**Reproduce the reports**
+
+| Report | Command | Needs NEISS data? |
+|---|---|---|
+| EDA ([reports/eda_report.md](reports/eda_report.md)) | `python src/neiss_eda.py` | Yes (`data/raw/neiss2025.xlsx`) |
+| v4 validation ([reports/v4_validation.md](reports/v4_validation.md)) | `python -m src.validate_v4` | Yes |
+| Final held-out evaluation ([reports/final_evaluation.md](reports/final_evaluation.md)) | `python -m src.final_eval` | Yes |
+| Object summary statistics, Task #11 ([reports/task11_summary_statistics.md](reports/task11_summary_statistics.md)) | `python -m src.summarize --extractions <full-run CSV>` | Yes |
+| Charts, Task #12 ([reports/task12_visualization.md](reports/task12_visualization.md)) | `python -m src.visualize` | No |
 
 ---
 
@@ -66,7 +97,7 @@ Better object extraction helps Marsh find which objects and products drive workp
 
 **Dataset:** CPSC National Electronic Injury Surveillance System (NEISS), 2025. 410,201 emergency department visits and 25 columns. Source: https://www.cpsc.gov/Research--Statistics/NEISS-Injury-Data
 
-**Analysis:** [notebooks/milestone1_eda.ipynb](notebooks/milestone1_eda.ipynb)
+**Analysis:** [notebooks/milestone1_eda.ipynb](notebooks/milestone1_eda.ipynb) and [reports/eda_report.md](reports/eda_report.md)
 
 | Finding | Detail |
 |---|---|
@@ -99,7 +130,7 @@ Better object extraction helps Marsh find which objects and products drive workp
 
 Full plan: [reports/model_logic_plan.md](reports/model_logic_plan.md)
 
-Current pipeline (v4):
+**Final pipeline (v4):**
 
 ```
 NEISS narrative → preprocessing (src/preprocess.py) → GLiNER names the object (src/extract.py)
@@ -112,11 +143,24 @@ NEISS narrative → TF-IDF + linear classifier (src/classify.py) → product cod
 - **The classifier** predicts the NEISS product code. It is trained on the training-fold hospitals only.
 - Everything runs locally with no API costs. A full run can be split across machines (`--shard 1/4`), resumes after an interruption, and uses a GPU when one is available (`notebooks/v4_colab_full_run.ipynb`).
 
+**How the model changed**
+
+| Version | Task | What changed |
+|---|---|---|
+| v1 | #4, #7 | GLiNER with base labels; drops people and body parts |
+| v2 | #9 | Wider stoplist; defaults to FLOOR for falls with no object found |
+| v3 | Milestone 3 #2 | Adds a "sport" label, span cleanup and a keyword fallback, chosen from a 256-setting tuning grid |
+| v4 | Milestone 3 | Activity keywords, new span rules, faster batching and GPU support, and the product classifier |
+
+We also tried a small local LLM (Qwen2.5-1.5B-Instruct) as a fallback. It scored below both GLiNER and the keyword lookup, so we did not adopt it. See [reports/v4_validation.md](reports/v4_validation.md).
+
+The team picked the classifier on these validation results, then scored the test set once.
+
 **Validation (5,000 narratives, validation-fold hospitals, `python -m src.validate_v4`):**
 
 | System | Micro F1 | Macro F1 | Set match |
 |---|---|---|---|
-| v3 (Task #2) | 0.765 | 0.529 | 0.810 |
+| v3 | 0.765 | 0.529 | 0.810 |
 | v4 GLiNER + rules | 0.772 | 0.528 | 0.819 |
 | Keyword lookup | 0.853 | 0.592 | 0.907 |
 | **v4 classifier** | **0.898** | **0.737** | **0.949** |
@@ -127,18 +171,71 @@ NEISS narrative → TF-IDF + linear classifier (src/classify.py) → product cod
 
 ## 📈 **Results & Key Findings**
 
-**v4 held-out result:** on the same 3,000 test narratives, the v4 classifier reached micro F1 0.883 and macro F1 0.711, against 0.739 and 0.471 for v3 (paired 95% interval for the micro F1 gain: 0.130 to 0.159). See [v4 validation and test results](reports/v4_validation.md).
+**Final held-out evaluation:** 3,000 narratives from the 11 test-fold hospitals, scored against the NEISS `Product_1` code (`python -m src.final_eval`).
 
-**Final held-out evaluation (v3):** On 3,000 narratives from the 11 test-fold hospitals, scored against the NEISS `Product_1` code, the final model (v3) reached micro precision/recall/F1 of 0.77/0.71/0.74, macro F1 of 0.47 (0.76 over the 29 classes with at least 20 cases), and exact-match accuracy of 0.71. Against the v1 baseline, micro F1 rose by 0.15 (95% interval 0.13 to 0.16) and exact match by 0.21. A keyword lookup trained on NEISS codes scored higher (micro F1 0.85), but it predicts codes rather than extracting the object. A review of 50 errors found that about half were sibling codes, mapping issues or defensible alternative answers rather than model mistakes. All scores use NEISS codes as ground truth; no new hand labels were collected for the test set. See the [final evaluation report](reports/final_evaluation.md) for the method, slices, error analysis, and limitations.
+| System | Micro P | Micro R | Micro F1 | Macro F1 | Exact match |
+|---|---:|---:|---:|---:|---:|
+| v1 (baseline) | 0.71 | 0.51 | 0.59 | 0.43 | 0.51 |
+| v2 | 0.68 | 0.58 | 0.62 | 0.44 | 0.58 |
+| v3 | 0.77 | 0.71 | 0.74 | 0.47 | 0.71 |
+| v4 GLiNER + rules | 0.77 | 0.72 | 0.74 | 0.47 | 0.72 |
+| **v4 classifier (final)** | **0.88** | **0.88** | **0.88** | **0.71** | **0.88** |
+| Keyword lookup | 0.85 | 0.85 | 0.85 | 0.62 | 0.85 |
+| Majority class (floor) | 0.12 | 0.12 | 0.12 | 0.00 | 0.12 |
 
-**Task #2 (v3 refinement):** On the 25 previously labeled validation cases, strict precision/recall/F1 were 0.85/0.68/0.76, up from the v2 scores of 0.71/0.48/0.57. Lenient F1 increased from 0.76 to 0.89. These are exploratory in-sample results, not a held-out estimate. See [Task #2 model refinement](reports/task2_model_refinement.md) for tuning choices, error analysis, rule diagnostics, and limitations.
+![Micro and macro F1 by system](reports/figures/final_eval_comparison.png)
+
+- **The classifier is where v4 gains.** It beats v3 by 0.14 micro F1 (95% interval 0.13 to 0.16) and 0.24 macro F1, and beats the keyword lookup by 0.03 micro F1 (0.02 to 0.04).
+- **It helps rare and workplace-like products most.** On tools, ladders, doors, glass and machinery (210 cases), micro F1 rose from 0.70 (v3) to 0.85.
+- **Object extraction itself barely moved from v3 to v4** (micro F1 0.739 to 0.744). The v4 span rules are close to neutral on NEISS; we kept them because a truck or forklift is often the object in workplace text.
+- **Most remaining errors are disagreements with the coder.** In a hand review of 50 classifier errors, 9 were real model mistakes (v3: 22 of 50). The rest named another product in the text, picked a sibling code, or the object was not in the text.
+
+**Full run:** on all 410,201 narratives, GLiNER found an object in 95.0% of cases (v2: 87.2%), and GLiNER's object and the classifier's product agree on 74.3%. FLOOR, BED, STAIRS and BASKETBALL are the most common objects. See [Task #11 summary statistics](reports/task11_summary_statistics.md) and [Task #12 charts](reports/task12_visualization.md).
+
+**Limitations**
+- The ground truth is a proxy: NEISS codes record the coder's chosen product, not the object named in the text. No hand labels were collected for the test set, so object-level accuracy is not measured.
+- The classifier learned NEISS wording. How it transfers to Marsh's workers' compensation text is unknown; the `agree` column flags cases to check.
+- Every system predicts one object per case, but 17.5% of test cases have more than one product code.
+
+Full method, slices, error analysis and limitations: [reports/final_evaluation.md](reports/final_evaluation.md). All tables: [reports/final_eval_results.md](reports/final_eval_results.md).
+
+---
+
+## 🗂️ **Repository Structure**
+
+```
+├── data/
+│   ├── README.md          how to download and prepare the NEISS data
+│   └── eval/              hand-labeled dev cases, labeling instructions, held-out test set
+├── notebooks/
+│   ├── milestone1_eda.ipynb        EDA; writes the cleaned dataset
+│   ├── task5_sample_extraction.ipynb  v1 sample run (Colab, historical)
+│   └── v4_colab_full_run.ipynb     full 410,201-row run on a Colab GPU
+├── reports/               task write-ups, evaluation tables, per-case results
+│   └── figures/           charts used in the reports
+├── src/
+│   ├── preprocess.py      narrative cleaning shared by the notebook and the pipeline
+│   ├── extract.py         GLiNER + rules object extraction (v4)
+│   ├── classify.py        TF-IDF + linear product classifier (v4)
+│   ├── evaluate.py        v1 scoring on the hand-labeled cases (Task #7)
+│   ├── tune.py            label, input and threshold tuning (Milestone 3 Task #2)
+│   ├── check_rules.py     checks the fallback rules against NEISS codes
+│   ├── validate_v4.py     validation-fold comparison of candidate systems
+│   ├── final_eval.py      final held-out evaluation
+│   ├── summarize.py       object summary statistics (Task #11)
+│   ├── visualize.py       charts (Task #12)
+│   └── neiss_eda.py       EDA report and hospital split
+├── tests/                 pytest suite, run by GitHub Actions on every PR
+└── requirements.txt
+```
 
 ---
 
 ## 🚀 **Next Steps**
 
-- Run the full 410,201-narrative v4 pipeline (`notebooks/v4_colab_full_run.ipynb`) and rerun Tasks #11 and #12 on it.
 - Test on sample workers' compensation narratives from Marsh: the classifier learned NEISS wording, so check how it transfers.
+- Hand-label a test subset (`python -m src.final_eval --make-label-sheet`) to measure object-level accuracy, not just product codes.
+- Merge near-duplicate objects (STAIRS / STEPS, BICYCLE / BIKE) and support more than one object per case.
 - Stretch goal: explore other NEISS fields, including NEISS Work.
 
 ---
@@ -153,7 +250,7 @@ To be decided with our Challenge Advisor.
 
 - [CPSC NEISS injury data and documentation](https://www.cpsc.gov/Research--Statistics/NEISS-Injury-Data)
 - [GLiNER](https://github.com/urchade/GLiNER)
-- [spaCy 101](https://spacy.io/usage/spacy-101)
+- [scikit-learn](https://scikit-learn.org/)
 
 ---
 
