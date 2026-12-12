@@ -6,14 +6,14 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Marsh McLennan
 
 ### 👥 **Team Members**
 
-| Name           | GitHub Handle                                         |
-|----------------|-------------------------------------------------------|
-| Daisy Fregoso  | [@dazyfrgso](https://github.com/dazyfrgso)            |
-| Gloria Yip     | [@gyip40](https://github.com/gyip40)                  |
-| Gigi Rurua     | [@GigiRurua](https://github.com/GigiRurua)            |
+| Name           | GitHub Handle                                          |
+| -------------- | ------------------------------------------------------ |
+| Daisy Fregoso  | [@dazyfrgso](https://github.com/dazyfrgso)             |
+| Gloria Yip     | [@gyip40](https://github.com/gyip40)                   |
+| Gigi Rurua     | [@GigiRurua](https://github.com/GigiRurua)             |
 | Christine Ng   | [@ChristineNg2027](https://github.com/ChristineNg2027) |
-| Bhoomika Gupta | [@BhoomikaGuptaa](https://github.com/BhoomikaGuptaa)  |
-| Jacky Jiang    | [@Zhejiej](https://github.com/Zhejiej)                |
+| Bhoomika Gupta | [@BhoomikaGuptaa](https://github.com/BhoomikaGuptaa)   |
+| Jacky Jiang    | [@Zhejiej](https://github.com/Zhejiej)                 |
 
 ---
 
@@ -48,9 +48,11 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Marsh McLennan
    - `ground_truth_sample_1.csv`: 25 hand-labeled narratives
 
    Extract objects from 100 of the sample narratives:
+
    ```bash
    python -m src.extract --input data/eval/test_set_neiss.csv --sample 100 --output data/processed/sample_extractions.csv
    ```
+
 4. **Get the full data.** The full NEISS files are too large for the repo. Follow [data/README.md](data/README.md) to download the NEISS 2025 workbook and convert it to CSV.
 5. **Explore the data.** Open `notebooks/milestone1_eda.ipynb` in Jupyter and run all cells. Its last step writes the cleaned dataset (`data/processed/neiss2025_clean.csv`) that the steps below use.
 6. **Train the product classifier** (about 5 minutes on a laptop):
@@ -72,8 +74,7 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Marsh McLennan
 
 For inputs, outputs, and how to change the model, see the [User Guide](docs/USER_GUIDE.md).
 
-Run every command from the repo root.
----
+## Run every command from the repo root.
 
 ## 🏗️ **Project Overview**
 
@@ -83,11 +84,11 @@ We train and test on hospital emergency department injury descriptions from the 
 
 Better object extraction helps Marsh find which objects and products drive workplace injuries, which supports injury prevention, lower injury-related costs, and better loss prevention.
 
-| Month | Milestone |
-|---|---|
-| September | Data exploration and modeling plan |
-| October | Model v1 and initial validation |
-| November | Model refinement (v2 to v4), full run, and final evaluation |
+| Month     | Milestone                                                   |
+| --------- | ----------------------------------------------------------- |
+| September | Data exploration and modeling plan                          |
+| October   | Model v1 and initial validation                             |
+| November  | Model refinement (v2 to v4), full run, and final evaluation |
 
 ---
 
@@ -107,13 +108,13 @@ The output, `data/processed/extractions_v4_coded.csv`, has one row per narrative
 
 **Reproduce the reports**
 
-| Report | Command | Needs NEISS data? |
-|---|---|---|
-| EDA ([reports/eda_report.md](reports/eda_report.md)) | `python src/neiss_eda.py` | Yes (`data/raw/neiss2025.xlsx`) |
-| v4 validation ([reports/v4_validation.md](reports/v4_validation.md)) | `python -m src.validate_v4` | Yes |
-| Final held-out evaluation ([reports/final_evaluation.md](reports/final_evaluation.md)) | `python -m src.final_eval` | Yes |
-| Object summary statistics, Task #11 ([reports/task11_summary_statistics.md](reports/task11_summary_statistics.md)) | `python -m src.summarize --extractions <full-run CSV>` | Yes |
-| Charts, Task #12 ([reports/task12_visualization.md](reports/task12_visualization.md)) | `python -m src.visualize` | No |
+| Report                                                                                                             | Command                                                | Needs NEISS data?               |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
+| EDA ([reports/eda_report.md](reports/eda_report.md))                                                               | `python src/neiss_eda.py`                              | Yes (`data/raw/neiss2025.xlsx`) |
+| v4 validation ([reports/v4_validation.md](reports/v4_validation.md))                                               | `python -m src.validate_v4`                            | Yes                             |
+| Final held-out evaluation ([reports/final_evaluation.md](reports/final_evaluation.md))                             | `python -m src.final_eval`                             | Yes                             |
+| Object summary statistics, Task #11 ([reports/task11_summary_statistics.md](reports/task11_summary_statistics.md)) | `python -m src.summarize --extractions <full-run CSV>` | Yes                             |
+| Charts, Task #12 ([reports/task12_visualization.md](reports/task12_visualization.md))                              | `python -m src.visualize`                              | No                              |
 
 ---
 
@@ -123,27 +124,28 @@ The output, `data/processed/extractions_v4_coded.csv`, has one row per narrative
 
 **Analysis:** [notebooks/milestone1_eda.ipynb](notebooks/milestone1_eda.ipynb) and [reports/eda_report.md](reports/eda_report.md)
 
-| Finding | Detail |
-|---|---|
-| Narrative length | Median 114 characters. 168 narratives are cut off at the 400-character limit and 3,016 are under 40 characters. |
-| Clinical shorthand | Narratives use abbreviations such as `YOM`, `DX:`, `C/O`, `S/P`, `PT` and `W/`, and some words are redacted with `*`. These need normalizing. |
-| Missing data | There are no true nulls. Blanks are conditional fields, and the real missingness is coded (for example `Location = 0`, `Diagnosis = 71`). |
-| Label concentration | `Product_1` uses 767 classes. The top 157 cover 90% of records, and 461 classes have fewer than 100 examples. |
-| Vague labels | 22% of records have a label such as "NOT SPECIFIED" or "N.E.C." |
-| Label in text | The product name appears in the narrative for 66% of records. |
-| Duplicates | 1,861 records share a narrative with another record. These are short formulaic cases, not errors, so we group on text when splitting. |
+| Finding             | Detail                                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Narrative length    | Median 114 characters. 168 narratives are cut off at the 400-character limit and 3,016 are under 40 characters.                               |
+| Clinical shorthand  | Narratives use abbreviations such as `YOM`, `DX:`, `C/O`, `S/P`, `PT` and `W/`, and some words are redacted with `*`. These need normalizing. |
+| Missing data        | There are no true nulls. Blanks are conditional fields, and the real missingness is coded (for example `Location = 0`, `Diagnosis = 71`).     |
+| Label concentration | `Product_1` uses 767 classes. The top 157 cover 90% of records, and 461 classes have fewer than 100 examples.                                 |
+| Vague labels        | 22% of records have a label such as "NOT SPECIFIED" or "N.E.C."                                                                               |
+| Label in text       | The product name appears in the narrative for 66% of records.                                                                                 |
+| Duplicates          | 1,861 records share a narrative with another record. These are short formulaic cases, not errors, so we group on text when splitting.         |
 
 **Column decisions**
 
-| Decision | Columns |
-|---|---|
-| Feature | `Narrative_1` |
-| Label | `Product_1` |
-| Future use | `Age`, `Body_Part`, `Diagnosis`, `Disposition`, `Fire_Involvement`, `Alcohol`, `Drug` |
-| Eliminate | `CPSC_Case_Number`, `Treatment_Date`, `Race`, `Other_Race`, `Hispanic`, `Sex`, `PSU`, `Weight`, `Stratum` |
-| Undecided | `Location`, `Product_2`, `Product_3` |
+| Decision   | Columns                                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------------- |
+| Feature    | `Narrative_1`                                                                                             |
+| Label      | `Product_1`                                                                                               |
+| Future use | `Age`, `Body_Part`, `Diagnosis`, `Disposition`, `Fire_Involvement`, `Alcohol`, `Drug`                     |
+| Eliminate  | `CPSC_Case_Number`, `Treatment_Date`, `Race`, `Other_Race`, `Hispanic`, `Sex`, `PSU`, `Weight`, `Stratum` |
+| Undecided  | `Location`, `Product_2`, `Product_3`                                                                      |
 
 **Assumptions and challenges**
+
 - Only the narrative is available at test time, so every other column is limited to analysis and later work.
 - The coder's label is not always a word in the text, so exact-match scoring against `Product_1` will undercount correct extractions.
 - Narrative style varies by hospital, so splits should group on `PSU`.
@@ -169,12 +171,12 @@ NEISS narrative → TF-IDF + linear classifier (src/classify.py) → product cod
 
 **How the model changed**
 
-| Version | Task | What changed |
-|---|---|---|
-| v1 | #4, #7 | GLiNER with base labels; drops people and body parts |
-| v2 | #9 | Wider stoplist; defaults to FLOOR for falls with no object found |
-| v3 | Milestone 3 #2 | Adds a "sport" label, span cleanup and a keyword fallback, chosen from a 256-setting tuning grid |
-| v4 | Milestone 3 | Activity keywords, new span rules, faster batching and GPU support, and the product classifier |
+| Version | Task           | What changed                                                                                     |
+| ------- | -------------- | ------------------------------------------------------------------------------------------------ |
+| v1      | #4, #7         | GLiNER with base labels; drops people and body parts                                             |
+| v2      | #9             | Wider stoplist; defaults to FLOOR for falls with no object found                                 |
+| v3      | Milestone 3 #2 | Adds a "sport" label, span cleanup and a keyword fallback, chosen from a 256-setting tuning grid |
+| v4      | Milestone 3    | Activity keywords, new span rules, faster batching and GPU support, and the product classifier   |
 
 We also tried a small local LLM (Qwen2.5-1.5B-Instruct) as a fallback. It scored below both GLiNER and the keyword lookup, so we did not adopt it. See [reports/v4_validation.md](reports/v4_validation.md).
 
@@ -182,11 +184,11 @@ The team picked the classifier on these validation results, then scored the test
 
 **Validation (5,000 narratives, validation-fold hospitals, `python -m src.validate_v4`):**
 
-| System | Micro F1 | Macro F1 | Set match |
-|---|---|---|---|
-| v3 | 0.765 | 0.529 | 0.810 |
-| v4 GLiNER + rules | 0.772 | 0.528 | 0.819 |
-| Keyword lookup | 0.853 | 0.592 | 0.907 |
+| System            | Micro F1  | Macro F1  | Set match |
+| ----------------- | --------- | --------- | --------- |
+| v3                | 0.765     | 0.529     | 0.810     |
+| v4 GLiNER + rules | 0.772     | 0.528     | 0.819     |
+| Keyword lookup    | 0.853     | 0.592     | 0.907     |
 | **v4 classifier** | **0.898** | **0.737** | **0.949** |
 
 **Evaluation metrics:** precision, recall, F1 (micro and macro), and exact match accuracy.
@@ -197,15 +199,15 @@ The team picked the classifier on these validation results, then scored the test
 
 **Final held-out evaluation:** 3,000 narratives from the 11 test-fold hospitals, scored against the NEISS `Product_1` code (`python -m src.final_eval`).
 
-| System | Micro P | Micro R | Micro F1 | Macro F1 | Exact match |
-|---|---:|---:|---:|---:|---:|
-| v1 (baseline) | 0.71 | 0.51 | 0.59 | 0.43 | 0.51 |
-| v2 | 0.68 | 0.58 | 0.62 | 0.44 | 0.58 |
-| v3 | 0.77 | 0.71 | 0.74 | 0.47 | 0.71 |
-| v4 GLiNER + rules | 0.77 | 0.72 | 0.74 | 0.47 | 0.72 |
-| **v4 classifier (final)** | **0.88** | **0.88** | **0.88** | **0.71** | **0.88** |
-| Keyword lookup | 0.85 | 0.85 | 0.85 | 0.62 | 0.85 |
-| Majority class (floor) | 0.12 | 0.12 | 0.12 | 0.00 | 0.12 |
+| System                    |  Micro P |  Micro R | Micro F1 | Macro F1 | Exact match |
+| ------------------------- | -------: | -------: | -------: | -------: | ----------: |
+| v1 (baseline)             |     0.71 |     0.51 |     0.59 |     0.43 |        0.51 |
+| v2                        |     0.68 |     0.58 |     0.62 |     0.44 |        0.58 |
+| v3                        |     0.77 |     0.71 |     0.74 |     0.47 |        0.71 |
+| v4 GLiNER + rules         |     0.77 |     0.72 |     0.74 |     0.47 |        0.72 |
+| **v4 classifier (final)** | **0.88** | **0.88** | **0.88** | **0.71** |    **0.88** |
+| Keyword lookup            |     0.85 |     0.85 |     0.85 |     0.62 |        0.85 |
+| Majority class (floor)    |     0.12 |     0.12 |     0.12 |     0.00 |        0.12 |
 
 ![Micro and macro F1 by system](reports/figures/final_eval_comparison.png)
 
@@ -217,6 +219,7 @@ The team picked the classifier on these validation results, then scored the test
 **Full run:** on all 410,201 narratives, GLiNER found an object in 95.0% of cases (v2: 87.2%), and GLiNER's object and the classifier's product agree on 74.3%. FLOOR, BED, STAIRS and BASKETBALL are the most common objects. See [Task #11 summary statistics](reports/task11_summary_statistics.md) and [Task #12 charts](reports/task12_visualization.md).
 
 **Limitations**
+
 - The ground truth is a proxy: NEISS codes record the coder's chosen product, not the object named in the text. No hand labels were collected for the test set, so object-level accuracy is not measured.
 - The classifier learned NEISS wording. How it transfers to Marsh's workers' compensation text is unknown; the `agree` column flags cases to check.
 - Every system predicts one object per case, but 17.5% of test cases have more than one product code.
@@ -227,15 +230,15 @@ The team picked the classifier on these validation results, then scored the test
 
 ![Micro and macro F1 by system](reports/figures/final_eval_comparison.png)
 
-*Held-out test set (3,000 narratives): micro and macro F1 for each model version. The v4 classifier is the final model.*
+_Held-out test set (3,000 narratives): micro and macro F1 for each model version. The v4 classifier is the final model._
 
 ![Most frequently extracted objects](reports/figures/task12_top_objects.png)
 
-*Most frequent objects across all 410,201 narratives in the v4 full run. Floors, beds and stairs lead, which matches falls being the most common injury.*
+_Most frequent objects across all 410,201 narratives in the v4 full run. Floors, beds and stairs lead, which matches falls being the most common injury._
 
 ![Long tail of extracted objects](reports/figures/task12_long_tail.png)
 
-*A few objects account for most cases, and thousands appear only once. This long tail is why macro F1 trails micro F1.*
+_A few objects account for most cases, and thousands appear only once. This long tail is why macro F1 trails micro F1._
 
 **Final held-out evaluation (v3):** On 3,000 narratives from the 11 test-fold hospitals, scored against the NEISS `Product_1` code, the final model (v3) reached micro precision/recall/F1 of 0.77/0.71/0.74, macro F1 of 0.47 (0.76 over the 29 classes with at least 20 cases), and exact-match accuracy of 0.71. Against the v1 baseline, micro F1 rose by 0.15 (95% interval 0.13 to 0.16) and exact match by 0.21. A keyword lookup trained on NEISS codes scored higher (micro F1 0.85), but it predicts codes rather than extracting the object. A review of 50 errors found that about half were sibling codes, mapping issues or defensible alternative answers rather than model mistakes. All scores use NEISS codes as ground truth; no new hand labels were collected for the test set. See the [final evaluation report](reports/final_evaluation.md) for the method, slices, error analysis, and limitations.
 
@@ -286,14 +289,14 @@ Full method, slices, error analysis and limitations: [reports/final_evaluation.m
 
 ## 🤝 **Individual Contributions**
 
-| Member | Contributions |
-|---|---|
-| Daisy Fregoso | Narrative preprocessing (PR #13); combined Milestone 1 notebooks and built the hospital-based data split; v1 evaluation script and tests (PR #35); final README and pipeline QA (PR #56)|
-| Gloria Yip | Determine evaluation metrics, examples, and instructions; Create visualization scripts and tests, including long-tail coverage curves, heatmaps, and accuracy comparison charts; Final evaluation write-up |
-| Gigi Rurua | Model logic plan (PR #29); v1 extraction pipeline with unit tests; error-pattern analysis; v3 refinement and 256-configuration tuning; full 410,201-narrative GPU run; v4 integration and review |
-| Christine Ng | Run EDA on NEISS records and write the summary statistics report; Build the final held-out evaluation pipeline and tests comparing v1–v4; Write the final evaluation report confirming v4 as the final model |
-| Bhoomika Gupta | _To be added by Bhoomika_ |
-| Jacky Jiang | _To be added by Jacky_ |
+| Member         | Contributions                                                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Daisy Fregoso  | Narrative preprocessing (PR #13); combined Milestone 1 notebooks and built the hospital-based data split; v1 evaluation script and tests (PR #35); final README and pipeline QA (PR #56)                     |
+| Gloria Yip     | Determine evaluation metrics, examples, and instructions; Create visualization scripts and tests, including long-tail coverage curves, heatmaps, and accuracy comparison charts; Final evaluation write-up   |
+| Gigi Rurua     | Model logic plan (PR #29); v1 extraction pipeline with unit tests; error-pattern analysis; v3 refinement and 256-configuration tuning; full 410,201-narrative GPU run; v4 integration and review             |
+| Christine Ng   | Run EDA on NEISS records and write the summary statistics report; Build the final held-out evaluation pipeline and tests comparing v1–v4; Write the final evaluation report confirming v4 as the final model |
+| Bhoomika Gupta | _To be added by Bhoomika_                                                                                                                                                                                    |
+| Jacky Jiang    | Milestone 1 EDA notebook, data setup instructions, and project README (PR #15, #16, #17, #18); ranked and summarized the objects extracted in the full 410,201-narrative run, with tests (Task #11)          |
 
 ---
 
