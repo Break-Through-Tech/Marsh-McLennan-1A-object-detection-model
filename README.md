@@ -295,7 +295,7 @@ Full method, slices, error analysis and limitations: [reports/final_evaluation.m
 | Gloria Yip     | Determine evaluation metrics, examples, and instructions; Create visualization scripts and tests, including long-tail coverage curves, heatmaps, and accuracy comparison charts; Final evaluation write-up   |
 | Gigi Rurua     | Model logic plan (PR #29); v1 extraction pipeline with unit tests; error-pattern analysis; v3 refinement and 256-configuration tuning; full 410,201-narrative GPU run; v4 integration and review             |
 | Christine Ng   | Run EDA on NEISS records and write the summary statistics report; Build the final held-out evaluation pipeline and tests comparing v1–v4; Write the final evaluation report confirming v4 as the final model |
-| Bhoomika Gupta | _To be added by Bhoomika_                                                                                                                                                                                    |
+| Bhoomika Gupta    | Ran the refined v2 pipeline on all 410,201 narratives, adding runtime logging and smoke and full run reports with zero failed rows (Task #10); built reproducibility QA checks for the final evaluation artifacts (Task #3); contributed modeling, evaluation, and final presentation materials |                                                                                                                                                                                  |
 | Jacky Jiang    | Milestone 1 EDA notebook, data setup instructions, and project README (PR #15, #16, #17, #18); ranked and summarized the objects extracted in the full 410,201-narrative run, with tests (Task #11)          |
 
 ---
